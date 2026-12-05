@@ -13,7 +13,8 @@
 
 ### Recent changes:
 
-- parser grammar update for Python 3.15.2
+- updated the parser grammar for Python 3.15.2
+- added 'lazy' soft keyword
 - removed inconsistent tabs and spaces checking in indentations
 
 ### Tokenization Compatibility:
