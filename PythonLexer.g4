@@ -138,12 +138,12 @@ OR       : 'or';
 YIELD    : 'yield';
 
 // *** Soft Keywords: https://docs.python.org/3.15/reference/lexical_analysis.html#soft-keywords
-// the parser grammar determines whether it is an soft keyword or NAME token (identifier)
-NAME_OR_MATCH    : 'match'; // soft keyword when used  in  the  match  statement otherwise NAME token
-NAME_OR_CASE     : 'case';  // soft keyword when used  in  the  match  statement otherwise NAME token
-NAME_OR_WILDCARD : '_';     // soft keyword when used  in  the  match  statement otherwise NAME token
-NAME_OR_TYPE     : 'type';  // soft keyword when used  in  the  type   statement otherwise NAME token
-NAME_OR_LAZY     : 'lazy';  // soft keyword when used before an import statement otherwise NAME token
+// the parser grammar determines whether it is a soft keyword or an identifier
+NAME_OR_MATCH    : 'match'; // soft keyword when used  in  the  match  statement otherwise an identifier
+NAME_OR_CASE     : 'case';  // soft keyword when used  in  the  match  statement otherwise an identifier
+NAME_OR_WILDCARD : '_';     // soft keyword when used  in  the  match  statement otherwise an identifier
+NAME_OR_TYPE     : 'type';  // soft keyword when used  in  the  type   statement otherwise an identifier
+NAME_OR_LAZY     : 'lazy';  // soft keyword when used before an import statement otherwise an identifier
 
 // https://docs.python.org/3.15/reference/lexical_analysis.html#identifiers
 NAME : ID_START ID_CONTINUE*;
