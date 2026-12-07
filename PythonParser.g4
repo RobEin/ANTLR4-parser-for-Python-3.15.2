@@ -42,21 +42,21 @@ options { tokenVocab=PythonLexer; }
 
 
  /*
-  * 
-  * 
-  * 
-  * 
-  * 
-  * 
-  * 
-  * 
-  * 
-  * 
-  * 
-  * 
-  *
-  * The PEG parser grammar and the converted ANTLR4 parser grammar can be matched line by line.
   * https://docs.python.org/3/reference/grammar.html
+  * 
+  * For easy comparison, each rule starts on the same numbered line as in the original PEG grammar.
+  *
+  * If the ; rule terminator is on a newline, it indicates that the structure of the current rule has changed compared to the original PEG grammar.
+  * 
+  * The if_expression rule has been removed, and the expression rule has been replaced by an labelled alternative called if_expression.
+  * 
+  * Replaced left recursion with iterative forms in six operator rules: bitwise_or, bitwise_xor, bitwise_and, shift_expr, sum, and term.
+  * 
+  * The redundant tstring_format_spec_replacement_field rule has been removed, and tstring_replacement_field is used instead.
+  * 
+  * The NAME token can only be used in the name_except_underscore rule, not elsewhere in the grammar due to support for soft keywords.
+  *
+  * 
   * 
   */
 
@@ -349,9 +349,9 @@ with_item
 // -------------
 
 try_stmt
-    : 'try' ':' block finally_block
-    | 'try' ':' block except_block+ else_block? finally_block?
-    | 'try' ':' block except_star_block+ else_block? finally_block?;
+    : 'try' ':' block (finally_block | except_block+ else_block? finally_block? | except_star_block+ else_block? finally_block?)
+    ;
+
 
 
 // Except statement
@@ -533,8 +533,8 @@ type_param_seq: type_param (',' type_param)* ','?;
 type_param
     : name type_param_bound? type_param_default?
     | '*'  name type_param_starred_default?
-    | '**' name type_param_default?
-    ;
+    | '**' name type_param_default?;
+
 type_param_bound: ':' expression;
 type_param_default: '=' expression;
 type_param_starred_default: '=' star_expression;
@@ -547,13 +547,13 @@ expressions
     ;
 
 
-expression
-    : if_expression
-    | disjunction
-    | lambdef;
+expression 
+    : disjunction ('if' disjunction 'else' expression)? # if_expression // Check for the presence of the IF token to distinguish conditional expressions.
+    | lambdef # lamb_def
+    ;
 
-if_expression
-    : disjunction 'if' disjunction 'else' expression;
+// The if_expression rule has been removed, and the expression rule has been replaced by an labelled alternative called if_expression.
+
 
 yield_expr
     : 'yield' ('from' expression | star_expressions?)
@@ -570,7 +570,7 @@ star_expression
 
 star_named_expressions: star_named_expression (',' star_named_expression)* ','?;
 
- star_named_expressions_sequence: star_named_expression_sequence (',' star_named_expression_sequence)* ','?;
+star_named_expressions_sequence: star_named_expression_sequence (',' star_named_expression_sequence)* ','?;
 
 star_named_expression
     : '*' bitwise_or
@@ -632,35 +632,35 @@ is_bitwise_or: 'is' bitwise_or;
 // Bitwise operators
 // -----------------
 
-bitwise_or
-    : bitwise_or '|' bitwise_xor
-    | bitwise_xor;
-
-bitwise_xor
-    : bitwise_xor '^' bitwise_and
-    | bitwise_and;
-
-bitwise_and
-    : bitwise_and '&' shift_expr
-    | shift_expr;
-
-shift_expr
-    : shift_expr ('<<' | '>>') sum
-    | sum
+bitwise_or // Iterative bitwise OR; fold operands left to preserve left associativity.
+    : bitwise_xor ('|' bitwise_xor)*
     ;
+
+bitwise_xor // Iterative bitwise XOR; fold operands left to preserve left associativity.
+    : bitwise_and ('^' bitwise_and)*
+    ;
+
+bitwise_and // Iterative bitwise AND; fold operands left to preserve left associativity.
+    : shift_expr ('&' shift_expr)*
+    ;
+
+shift_expr // Iterative shifts; fold operations left to preserve left associativity.
+    : sum (('<<' | '>>') sum)*
+    ;
+
 
 // Arithmetic operators
 // --------------------
 
-sum
-    : sum ('+' | '-') term
-    | term
+sum // Iterative addition/subtraction; fold operations left to preserve left associativity.
+    : term (('+' | '-') term)*
     ;
 
-term
-    : term ('*' | '/' | '//' | '%' | '@') factor
-    | factor
+
+term // Iterative multiplicative operators; fold operations left to preserve left associativity.
+    : factor (('*' | '/' | '//' | '%' | '@') factor)*
     ;
+
 
 
 
@@ -692,8 +692,8 @@ primary
 
 
 slices
-    : slice
-    | (slice | starred_expression) (',' (slice | starred_expression))* ','?;
+    : (slice | starred_expression) (',' (slice | starred_expression))* ','?
+    ;
 
 slice
     : expression? ':' expression? (':' expression? )?
@@ -779,7 +779,7 @@ fstring_format_spec
 fstring
     : FSTRING_START fstring_middle* FSTRING_END;
 
-
+// The redundant tstring_format_spec_replacement_field rule has been removed, and tstring_replacement_field is used instead.
 
 tstring_format_spec
     : TSTRING_MIDDLE
@@ -797,7 +797,7 @@ tstring
 string: STRING;
 strings
     : (fstring|string)+
-    |tstring+;
+    | tstring+;
 
 list
     : '[' star_named_expressions_sequence? ']';
@@ -854,9 +854,9 @@ args
     : (starred_expression | ( assignment_expression | expression)) (',' (starred_expression | ( assignment_expression | expression)))* (',' kwargs )?
     | kwargs;
 
-kwargs
-    : kwarg_or_starred (',' kwarg_or_starred)* (',' kwarg_or_double_starred (',' kwarg_or_double_starred)*)?
-    | kwarg_or_double_starred (',' kwarg_or_double_starred)*
+kwargs // Split at the first '**' to avoid overlapping argument sequences.
+    : kwarg_or_starred (',' kwarg_or_starred)* (',' double_starred_argument (',' kwarg_or_double_starred)*)?
+    | double_starred_argument (',' kwarg_or_double_starred)*
     ;
 
 starred_expression
@@ -865,11 +865,11 @@ starred_expression
 kwarg_or_starred
     : name '=' expression
     | starred_expression;
-
+double_starred_argument : '**' expression; // Give every '**' argument a dedicated context for uniform tree processing.
 kwarg_or_double_starred
     : name '=' expression
-    | '**' expression;
-
+    | double_starred_argument // After the first '**', allow keyword arguments and further '**' unpacking.
+    ;
 // ASSIGNMENT TARGETS
 // ==================
 
@@ -939,13 +939,13 @@ del_t_atom
 // TYPING ELEMENTS
 // ---------------
 
-
 // type_expressions allow */** but ignore them
 type_expressions
     : expression (',' expression)* (',' ('*' expression (',' '**' expression)? | '**' expression))?
     | '*' expression (',' '**' expression)?
     | '**' expression
     ;
+
 
 
 
@@ -963,6 +963,8 @@ name_except_underscore
     ;
 
 // ***** Always use the name rule instead of the NAME token in this grammar! *****
-name: NAME_OR_WILDCARD | name_except_underscore;
+name
+    : NAME_OR_WILDCARD | name_except_underscore
+    ;
 
 // ========================= END OF THE GRAMMAR ===========================
