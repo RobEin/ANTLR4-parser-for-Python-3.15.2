@@ -13,8 +13,6 @@
 
 ### Recent changes:
 
-### Recent changes:
-
 - updated the parser grammar for Python 3.15.2
 - added the `lazy` soft keyword
 - replaced the `if_expression` rule with a labeled alternative in the `expression` rule
