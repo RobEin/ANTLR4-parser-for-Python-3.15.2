@@ -439,23 +439,23 @@ public abstract class PythonLexerBase extends Lexer {
     }
 
     private void appendToBraceExpression(final String text) {
-        if (this.braceExpressionStack.isEmpty()) { throw new IllegalStateException("Cannot append to brace expression: stack is empty. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.braceExpressionStack.isEmpty()) { throw new IllegalStateException("Cannot append to brace expression: stack is empty. (detected at line " + this.curToken.getLine() + ")"); }
 
         final String top = this.braceExpressionStack.pop();
         this.braceExpressionStack.push(top + text);
     }
 
     private void incrementBraceDepth() { // increment the last element
-        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot increment brace depth. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot increment brace depth. (detected at line " + this.curToken.getLine() + ")"); }
 
         this.parenOrBracketOpenedStack.push(this.parenOrBracketOpenedStack.pop() + 1);
     }
 
     private void decrementBraceDepth() { // decrement the last element
-        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot decrement brace depth: stack is empty. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot decrement brace depth: stack is empty. (detected at line " + this.curToken.getLine() + ")"); }
 
         final int top = this.parenOrBracketOpenedStack.pop();
-        if (top <= 0) { throw new IllegalStateException("Cannot decrement brace depth: depth is already zero. (detected at line " + this.curToken.getLine() + ")") };
+        if (top <= 0) { throw new IllegalStateException("Cannot decrement brace depth: depth is already zero. (detected at line " + this.curToken.getLine() + ")"); }
 
         this.parenOrBracketOpenedStack.push(top - 1);
     }
@@ -502,7 +502,7 @@ public abstract class PythonLexerBase extends Lexer {
     }
 
     private void setLexerModeByCOLONorCOLONEQUALtoken() {
-        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot peek brace depth: stack is empty. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot peek brace depth: stack is empty. (detected at line " + this.curToken.getLine() + ")"); }
 
         // Exit early when the current lexer mode indicates an open parenthesis/bracket
         final boolean opened = this.parenOrBracketOpenedStack.peek() != 0;
@@ -510,7 +510,7 @@ public abstract class PythonLexerBase extends Lexer {
             return;
         }
 
-        if (this.lexerModeStack.isEmpty()) { throw new IllegalStateException("Cannot peek lexer mode: stack is empty. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.lexerModeStack.isEmpty()) { throw new IllegalStateException("Cannot peek lexer mode: stack is empty. (detected at line " + this.curToken.getLine() + ")"); }
         
         // COLONEQUAL token will be replaced with a COLON token in processCurrentToken()
         final int prevLexerMode = lexerModeStack.peek();
@@ -583,10 +583,10 @@ public abstract class PythonLexerBase extends Lexer {
     }
 
     private void popByBRACE() {
-        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot pop brace depth: stack is empty. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.parenOrBracketOpenedStack.isEmpty()) { throw new IllegalStateException("Cannot pop brace depth: stack is empty. (detected at line " + this.curToken.getLine() + ")"); }
         this.parenOrBracketOpenedStack.pop();
         
-        if (this.braceExpressionStack.isEmpty()) { throw new IllegalStateException("Cannot pop brace expression: stack is empty. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.braceExpressionStack.isEmpty()) { throw new IllegalStateException("Cannot pop brace expression: stack is empty. (detected at line " + this.curToken.getLine() + ")"); }
         String parentBraceExpression = this.braceExpressionStack.pop();
 
         this.lastClosedBraceExpression = parentBraceExpression + "}";
@@ -694,7 +694,7 @@ public abstract class PythonLexerBase extends Lexer {
     }
 
     private void popLexerMode() {
-        if (this.lexerModeStack.isEmpty()) { throw new IllegalStateException("Cannot pop lexer mode: stack is empty. (detected at line " + this.curToken.getLine() + ")") };
+        if (this.lexerModeStack.isEmpty()) { throw new IllegalStateException("Cannot pop lexer mode: stack is empty. (detected at line " + this.curToken.getLine() + ")"); }
 
         this.popMode();
         this.currentLexerMode = this.lexerModeStack.pop();

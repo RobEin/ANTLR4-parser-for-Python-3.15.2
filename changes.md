@@ -1,8 +1,13 @@
 # Nov. 25, 2026
 
 - updated the parser grammar for Python 3.15.2
-- added 'lazy' soft keyword
-- removed inconsistent tabs and spaces checking in indentations 
+- added the `lazy` soft keyword
+- replaced the `if_expression` rule with a labeled alternative in the `expression` rule
+- replaced left recursion with iterative forms in six operator rules: `bitwise_or`, `bitwise_xor`, `bitwise_and`, `shift_expr`, `sum`, and `term`
+- refactored the `kwargs` parser rule to eliminate overlapping argument sequences by splitting at the first `**` argument and introduced a dedicated `double_starred_argument` rule for consistent parse tree processing
+- removed the check for inconsistent use of tabs and spaces in indentation in PythonLexerBase class
+
+Together, these grammar optimizations resulted in an average parser speedup of approximately 2–3× across the tested Python files.
 
 # Jul. 24, 2026
 
