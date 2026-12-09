@@ -619,7 +619,7 @@ compare_op_bitwise_or_pair
 
 eq_bitwise_or: '==' bitwise_or;
 noteq_bitwise_or
-    : ('!=' ) bitwise_or;
+    : '!=' bitwise_or;
 lte_bitwise_or: '<=' bitwise_or;
 lt_bitwise_or: '<' bitwise_or;
 gte_bitwise_or: '>=' bitwise_or;
@@ -706,9 +706,9 @@ atom
     | 'None'
     | strings
     | NUMBER
-    | (genexp | tuple | group)
-    | (listcomp | list)
-    | (dictcomp | setcomp | dict | set)
+    | genexp | tuple | group
+    | listcomp | list
+    | dictcomp | setcomp | dict | set
     | '...';
 
 group
@@ -851,7 +851,7 @@ arguments
     : args ','?;
 
 args
-    : (starred_expression | ( assignment_expression | expression)) (',' (starred_expression | ( assignment_expression | expression)))* (',' kwargs )?
+    : (starred_expression | assignment_expression | expression) (',' (starred_expression | assignment_expression | expression))* (',' kwargs )?
     | kwargs;
 
 kwargs // Split at the first '**' to avoid overlapping argument sequences.
@@ -888,7 +888,7 @@ star_targets_tuple_seq
     ;
 
 star_target
-    : '*' (star_target)
+    : '*' star_target
     | target_with_star_atom;
 
 target_with_star_atom
