@@ -34,7 +34,7 @@ THE SOFTWARE.
 
 
 
-// Python 3.15.2  https://docs.python.org/3.15/reference/grammar.html#full-grammar-specification
+// Python 3.15.3  https://docs.python.org/3.15/reference/grammar.html#full-grammar-specification
 
 parser grammar PythonParser;
 
