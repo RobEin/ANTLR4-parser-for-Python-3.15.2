@@ -1,7 +1,8 @@
 # Nov. 25, 2026
 
-- updated the parser grammar for Python 3.15.2
+- updated the parser grammar for Python 3.15.3
 - added the `lazy` soft keyword
+- added Dart port
 - replaced the `if_expression` rule with a labeled alternative in the `expression` rule
 - replaced left recursion with iterative forms in six operator rules: `bitwise_or`, `bitwise_xor`, `bitwise_and`, `shift_expr`, `sum`, and `term`
 - refactored the `kwargs` parser rule to eliminate overlapping argument sequences by splitting at the first `**` argument and introduced a dedicated `double_starred_argument` rule for consistent parse tree processing
